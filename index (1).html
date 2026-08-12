@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>O Level Tracker</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); padding: 16px; padding-bottom: 40px; }
+    .container { max-width: 800px; margin: 0 auto; }
+
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    h1 { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+    
+    .overall-stats { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 24px; }
+    .progress-bar-bg { background: var(--border); height: 12px; border-radius: 6px; overflow: hidden; margin-top: 8px; }
+    .progress-bar-fill { background: var(--accent); height: 100%; width: 0%; transition: width 0.3s ease; }
+
+    .add-box { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 24px; display: flex; gap: 10px; flex-wrap: wrap; }
+    input[type="text"] { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 10px 14px; border-radius: 8px; font-size: 0.95rem; flex: 1; min-width: 150px; }
+    button { background: var(--accent); color: #0f172a; border: none; padding: 10px 18px; font-weight: 600; border-radius: 8px; cursor: pointer; transition: 0.2s; }
+    button:active { transform: scale(0.98); }
+
+    .subject-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 16px; overflow: hidden; }
+    .subject-header { padding: 14px 16px; background: rgba(255,255,255,0.02); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .subject-title { font-weight: 600; font-size: 1.1rem; }
+    .btn-danger { background: var(--danger); color: white; padding: 4px 8px; font-size: 0.8rem; border-radius: 6px; }
+
+    .topic-list { padding: 8px 16px; }
+    .topic-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .topic-item:last-child { border-bottom: none; }
+    .topic-left { display: flex; align-items: center; gap: 12px; width: 90%; }
+    input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+
+    .add-topic-row { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
+    .add-topic-row input { font-size: 0.85rem; padding: 6px 10px; }
+    .add-topic-row button { padding: 6px 12px; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>O Level Progress Tracker</h1>
+  </header>
+
+  <div class="overall-stats">
+    <div style="display: flex; justify-content: space-between; font-size: 0.9rem;">
+      <span>1st Quarterly Exam Syllabus Progress</span>
+      <span id="overall-percentage">0%</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="overall-progress-bar"></div>
+    </div>
+  </div>
+
+  <div class="add-box">
+    <input type="text" id="subject-input" placeholder="Add New Subject...">
+    <button onclick="addSubject()">Add Subject</button>
+  </div>
+
+  <div id="subjects-container"></div>
+</div>
+
+<script>
+  const initialSyllabus = [
+    {
+      id: 3,
+      name: "Mathematics-B",
+      topics: [
+        { id: 301, title: "Algebra: Solving Equations & Changing Subject", completed: false },
+        { id: 302, title: "Algebra: Simplification, Factorization, Indices", completed: false },
+        { id: 303, title: "Algebra: Inequality, Variation, Sequence, Numbers", completed: false },
+        { id: 304, title: "Arithmetic: Percentage, Ratio, Foreign exchange", completed: false },
+        { id: 305, title: "Arithmetic: Map Scale, Speed Distance Time", completed: false },
+        { id: 306, title: "Trigonometry: 2D, 3D Dimension & Bearing", completed: false },
+        { id: 307, title: "Statistics: Mean Median Mode, Pie Chart, Histogram", completed: false }
+      ]
+    },
+    {
+      id: 4,
+      name: "Physics",
+      topics: [
+        { id: 401, title: "Unit 1: Movement and Position", completed: false },
+        { id: 402, title: "Unit 1: Forces and Shape & Hooke's Law", completed: false },
+        { id: 403, title: "Unit 1: Forces and Movement & Momentum", completed: false },
+        { id: 404, title: "Unit 1: Turning Effect of Forces", completed: false },
+        { id: 405, title: "Unit 2: Mains Electricity, Current & Voltage", completed: false },
+        { id: 406, title: "Unit 2: Electrical Resistance & Electric Charge", completed: false },
+        { id: 407, title: "Practical: Motion of an object & Spring extension", completed: false },
+        { id: 408, title: "Practical: Ohm's Law (Series vs Parallel circuits)", completed: false },
+        { id: 409, title: "Practical: Resistance of wire vs length", completed: false }
+      ]
+    },
+    {
+      id: 5,
+      name: "Chemistry",
+      topics: [
+        { id: 501, title: "Unit 1: States of Matter", completed: false },
+        { id: 502, title: "Unit 1: Elements, Compounds and Mixtures", completed: false },
+        { id: 503, title: "Unit 1: Atomic Structure & Periodic Table", completed: false },
+        { id: 504, title: "Unit 1: Chemical Formulae, Equations & Calculations", completed: false },
+        { id: 505, title: "Unit 1: Ionic, Covalent & Metallic Bonding", completed: false },
+        { id: 506, title: "Practical: Solid solubility in water & Gas diffusion speeds", completed: false },
+        { id: 507, title: "Practical: Filtration, Distillation & Fractional Distillation", completed: false },
+        { id: 508, title: "Practical: Paper Chromatography", completed: false },
+        { id: 509, title: "Practical: Metal oxide by combustion & reduction", completed: false },
+        { id: 510, title: "Practical: Acid/Alkali titration concentration", completed: false }
+      ]
+    },
+    {
+      id: 6,
+      name: "Biology",
+      topics: [
+        { id: 601, title: "Unit 1: Life Processes & Variety of Living Organisms", completed: false },
+        { id: 602, title: "Unit 2: Breathing and Gas Exchange", completed: false },
+        { id: 603, title: "Unit 2: Food and Digestion & Blood Circulation", completed: false },
+        { id: 604, title: "Unit 2: Coordination & Chemical Coordination", completed: false },
+        { id: 605, title: "Practical: Temperature effect on diffusion rate", completed: false },
+        { id: 606, title: "Practical: Sugar concentration effect on osmosis (potato)", completed: false },
+        { id: 607, title: "Practical: Enzyme activity vs concentration", completed: false },
+        { id: 608, title: "Practical: CO2 and heat evolution from seeds", completed: false },
+        { id: 609, title: "Practical: Food tests (glucose, starch, protein, fat)", completed: false },
+        { id: 610, title: "Practical: Heart structure & Blood pressure measurement", completed: false }
+      ]
+    },
+    {
+      id: 8,
+      name: "Further Pure Mathematics",
+      topics: [
+        { id: 801, title: "Ch-01: Simultaneous Equations, Remainder & Factor Theorem", completed: false },
+        { id: 802, title: "Ch-02: Surds, Indices & Logarithms", completed: false },
+        { id: 803, title: "Ch-03: Sequences, Arithmetic & Geometric Progressions", completed: false },
+        { id: 804, title: "Ch-07: Binomial Expansion", completed: false }
+      ]
+    },
+    {
+      id: 9,
+      name: "ICT",
+      topics: [
+        { id: 901, title: "Unit 1: Digital Devices (hardware, input/output, storage)", completed: false },
+        { id: 902, title: "Unit 1: Software (system vs application, licensing)", completed: false },
+        { id: 903, title: "Unit 1: Memory and Processors", completed: false },
+        { id: 904, title: "Unit 2: Digital Communication (wired/wireless, Wi-Fi, Bluetooth, NFC, bandwidth)", completed: false },
+        { id: 905, title: "Unit 2: Networks (LAN, WAN, PAN, tethering)", completed: false },
+        { id: 906, title: "Unit 3: Operating Online & Risks to Data/Personal Info", completed: false },
+        { id: 907, title: "LAB: Word Processing, Presentation basics, Intro to AI", completed: false },
+        { id: 908, title: "LAB: Spreadsheet (SUM, IF, COUNTIF, charts, data modelling)", completed: false }
+      ]
+    }
+  ];
+
+  let data = JSON.parse(localStorage.getItem('olevel_tracker_data_v3')) || initialSyllabus;
+
+  function saveData() {
+    localStorage.setItem('olevel_tracker_data_v3', JSON.stringify(data));
+    render();
+  }
+
+  function addSubject() {
+    const input = document.getElementById('subject-input');
+    const name = input.value.trim();
+    if (!name) return;
+    
+    data.push({ id: Date.now(), name: name, topics: [] });
+    input.value = '';
+    saveData();
+  }
+
+  function deleteSubject(subId) {
+    if(confirm("Delete this subject and all its topics?")) {
+      data = data.filter(s => s.id !== subId);
+      saveData();
+    }
+  }
+
+  function addTopic(subId) {
+    const input = document.getElementById(`topic-input-${subId}`);
+    const title = input.value.trim();
+    if (!title) return;
+
+    const subject = data.find(s => s.id === subId);
+    subject.topics.push({ id: Date.now(), title: title, completed: false });
+    input.value = '';
+    saveData();
+  }
+
+  function toggleTopic(subId, topicId) {
+    const subject = data.find(s => s.id === subId);
+    const topic = subject.topics.find(t => t.id === topicId);
+    topic.completed = !topic.completed;
+    saveData();
+  }
+
+  function deleteTopic(subId, topicId) {
+    const subject = data.find(s => s.id === subId);
+    subject.topics = subject.topics.filter(t => t.id !== topicId);
+    saveData();
+  }
+
+  function render() {
+    const container = document.getElementById('subjects-container');
+    container.innerHTML = '';
+
+    let totalTopics = 0;
+    let completedTopics = 0;
+
+    data.forEach(sub => {
+      const subTotal = sub.topics.length;
+      const subCompleted = sub.topics.filter(t => t.completed).length;
+      totalTopics += subTotal;
+      completedTopics += subCompleted;
+
+      const subPercent = subTotal === 0 ? 0 : Math.round((subCompleted / subTotal) * 100);
+
+      let topicsHtml = sub.topics.map(t => `
+        <div class="topic-item">
+          <div class="topic-left">
+            <input type="checkbox" ${t.completed ? 'checked' : ''} onchange="toggleTopic(${sub.id}, ${t.id})">
+            <span style="${t.completed ? 'text-decoration: line-through; opacity: 0.6;' : ''}">${t.title}</span>
+          </div>
+          <button class="btn-danger" style="padding: 2px 6px;" onclick="deleteTopic(${sub.id}, ${t.id})">✕</button>
+        </div>
+      `).join('');
+
+      container.innerHTML += `
+        <div class="subject-card">
+          <div class="subject-header">
+            <div>
+              <span class="subject-title">${sub.name}</span>
+              <span style="font-size: 0.8rem; color: var(--text-muted); margin-left: 8px;">(${subCompleted}/${subTotal} • ${subPercent}%)</span>
+            </div>
+            <button class="btn-danger" onclick="deleteSubject(${sub.id})">Delete</button>
+          </div>
+          <div class="topic-list">${topicsHtml || '<p style="font-size: 0.85rem; color: var(--text-muted); padding: 8px 0;">No topics added yet.</p>'}</div>
+          <div class="add-topic-row">
+            <input type="text" id="topic-input-${sub.id}" placeholder="Add chapter/topic...">
+            <button onclick="addTopic(${sub.id})">Add Topic</button>
+          </div>
+        </div>
+      `;
+    });
+
+    const overallPercent = totalTopics === 0 ? 0 : Math.round((completedTopics / totalTopics) * 100);
+    document.getElementById('overall-percentage').innerText = `${overallPercent}% (${completedTopics}/${totalTopics} topics)`;
+    document.getElementById('overall-progress-bar').style.width = `${overallPercent}%`;
+  }
+
+  render();
+</script>
+</body>
+</html>
